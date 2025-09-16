@@ -1,0 +1,177 @@
+<div class="dashboard">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo-section">
+      <div class="logo">WWI</div>
+      <div class="company-info">
+        <h1>Wide World Importers</h1>
+        <p>Tablero de Control - Movimientos de Inventario</p>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Fecha Desde</label>
+        <input type="date" [(ngModel)]="filtros.fechaDesde" (change)="onFilterChange()" [disabled]="loading">
+      </div>
+
+      <div class="filter-group">
+        <label>Fecha Hasta</label>
+        <input type="date" [(ngModel)]="filtros.fechaHasta" (change)="onFilterChange()" [disabled]="loading">
+      </div>
+
+
+
+      <div class="filter-group">
+        <label>Proveedor</label>
+        <select [(ngModel)]="filtros.proveedor" (change)="onFilterChange()" [disabled]="loading">
+          <option [ngValue]="null">Todos los proveedores</option>
+          <option *ngFor="let proveedor of proveedoresOptions" [value]="proveedor.value">
+            {{ proveedor.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Tipo Transacción</label>
+        <select [(ngModel)]="filtros.tipo" (change)="onFilterChange()" [disabled]="loading">
+          <option [ngValue]="null">Todos los tipos</option>
+          <option *ngFor="let tipo of tiposOptions" [value]="tipo.value">
+            {{ tipo.label }}
+          </option>
+        </select>
+      </div>
+
+      <button class="btn btn-secondary" (click)="resetFilters()" [disabled]="loading">
+        Limpiar Filtros
+      </button>
+
+
+      <button class="btn btn-secondary" (click)="loadData()" [disabled]="loading">
+        Buscar
+      </button>
+
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando datos...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-state">
+    <div class="error-icon">⚠️</div>
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="loadData()">Reintentar</button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !error">
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Movimientos</div>
+        <div class="kpi-value">{{ formatNumber(kpis.totalMovimientos) }}</div>
+        <div class="kpi-subtitle">{{ formatNumber(kpis.totalRegistros) }} registros</div>
+      </div>
+
+
+      <div class="kpi-card">
+        <div class="kpi-title">Proveedores Activos</div>
+        <div class="kpi-value">{{ formatNumber(kpis.proveedoresActivos) }}</div>
+        <div class="kpi-subtitle">Con transacciones</div>
+      </div>
+    </section>
+
+<!-- Charts Section -->
+<section class="charts-grid">
+  <!-- Timeline Chart -->
+  <div class="chart large">
+    <h3>📈 Evolución Mensual de Movimientos</h3>
+    <div class="chart-container">
+      <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line">
+      </canvas>
+    </div>
+  </div>
+
+  <!-- Distribución por Tipo -->
+  <div class="chart medium">
+    <h3>🎯 Distribución por Tipo</h3>
+    <div class="chart-container">
+      <canvas baseChart [data]="donutChartData" [options]="donutChartOptions" type="doughnut">
+      </canvas>
+    </div>
+  </div>
+
+  <!-- Top Proveedores -->
+  <div class="chart medium">
+    <h3>🏢 Top 10 Proveedores</h3>
+    <div class="chart-container">
+      <canvas baseChart [data]="proveedoresChartData" [options]="barChartOptions" type="bar">
+      </canvas>
+    </div>
+  </div>
+</section>
+    <!-- Data Tables -->
+    <section class="data-tables">
+      <div class="table-container">
+        <h3>🏢 Detalle Top Proveedores</h3>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Posición</th>
+                <th>Proveedor</th>
+                <th>Total Movimientos</th>
+                <th>Porcentaje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let proveedor of topProveedores.slice(0, 15); let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ proveedor.nombre }}</td>
+                <td>{{ formatNumber(proveedor.total) }}</td>
+                <td>{{ ((proveedor.total / kpis.totalMovimientos) * 100).toFixed(1) }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <h3>👥 Detalle Top Clientes</h3>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Posición</th>
+                <th>Cliente</th>
+                <th>Total Movimientos</th>
+                <th>Porcentaje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let cliente of topClientes.slice(0, 15); let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ cliente.nombre }}</td>
+                <td>{{ formatNumber(cliente.total) }}</td>
+                <td>{{ ((cliente.total / kpis.totalMovimientos) * 100).toFixed(1) }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>
+      <strong>Fuente:</strong> WWImporters Data Warehouse |
+      <strong>Última actualización:</strong> {{ getCurrentDate() }} |
+      <strong>Total registros procesados:</strong> {{ formatNumber(kpis.totalRegistros) }}
+    </p>
+  </footer>
+</div>
